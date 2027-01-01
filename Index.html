@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--green:#087653;--deep:#07563e;--gold:#c7a34a;--bg:#f4f7f5;--ink:#1d2b25}
+*{box-sizing:border-box}body{font-family:'Hind Siliguri',sans-serif;background:var(--bg);color:var(--ink)}.navbar{background:linear-gradient(110deg,var(--deep),var(--green));box-shadow:0 5px 22px #064d3926}.brand-mark{width:42px;height:42px;border:1px solid #ffffff70;border-radius:13px;display:grid;place-items:center;color:#fff;font-size:23px}.shell{min-height:100vh}.sidebar{background:#fff;border-right:1px solid #e7eee9;min-height:calc(100vh - 64px);padding:18px 12px}.nav-link{color:#53635a;border-radius:10px;margin:2px 0;padding:9px 12px}.nav-link.active,.nav-link:hover{background:#e9f5ef;color:var(--deep);font-weight:600}.content{padding:24px}.stat{border:0;border-radius:17px;box-shadow:0 5px 22px #183b2b0b}.stat small{color:#77877e}.stat strong{font-size:26px}.stat .dot{width:40px;height:40px;border-radius:13px;background:#e7f4ed;color:var(--green);display:grid;place-items:center;font-size:20px}.section-title{font-weight:700}.table thead th{background:#f1f6f3;color:#617067;font-weight:600;border:0}.table td{vertical-align:middle}.btn-green{background:var(--green);color:white}.btn-green:hover{background:var(--deep);color:white}.login-wrap{min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 15% 10%,#dcefe5,transparent 35%),linear-gradient(135deg,#f8fbf9,#eaf4ee)}.login-card{max-width:430px;width:92%;border:0;border-radius:22px;box-shadow:0 15px 50px #0c4d3020}.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#19a36f;margin-right:6px}.muted{color:#7a8980}.form-control,.form-select{border-radius:10px;padding:10px 12px}.modal-content{border:0;border-radius:17px}.badge-soft{background:#e5f4eb;color:#087653}.hide{display:none!important}@media(max-width:767px){.sidebar{min-height:auto;border-right:0;border-bottom:1px solid #e7eee9;padding:8px;display:flex;overflow:auto;white-space:nowrap}.sidebar .nav{flex-direction:row!important}.sidebar .nav-link{font-size:13px}.content{padding:16px}.stat strong{font-size:21px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="loginView" class="login-wrap">
+ <div class="card login-card p-4 p-md-5">
+  <div class="text-center mb-4"><div class="brand-mark mx-auto mb-3" style="background:var(--green)">☪</div><h4 class="fw-bold mb-1">এলএসডি পাড়া জামে মসজিদ</h4><div class="muted">মসজিদ ব্যবস্থাপনা ও হিসাব সফটওয়্যার</div></div>
+  <div id="setupFields" class="hide">
+   <div class="alert alert-info small">প্রথমবার ব্যবহার করছেন। Super Admin অ্যাকাউন্ট তৈরি করুন।</div>
+   <label class="form-label">আপনার নাম</label><input id="setupName" class="form-control mb-3" value="Super Admin">
+   <label class="form-label">ইউজারনেম</label><input id="setupUser" class="form-control mb-3" autocomplete="username">
+   <label class="form-label">পাসওয়ার্ড (কমপক্ষে ১২ অক্ষর)</label><input id="setupPass" type="password" class="form-control mb-3" autocomplete="new-password">
+   <label class="form-label">বিদ্যমান Spreadsheet ID (ঐচ্ছিক)</label><input id="setupSheet" class="form-control mb-3" placeholder="খালি রাখলে নতুন Google Sheet তৈরি হবে">
+   <button class="btn btn-green w-100 py-2" onclick="setup()">সিস্টেম সেটআপ করুন</button>
+  </div>
+  <div id="loginFields" class="hide">
+   <label class="form-label">ইউজারনেম</label><input id="username" class="form-control mb-3" autocomplete="username">
+   <label class="form-label">পাসওয়ার্ড</label><input id="password" type="password" class="form-control mb-3" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+   <button class="btn btn-green w-100 py-2" onclick="login()">লগইন</button>
+  </div>
+  <div id="loginMsg" class="small text-danger mt-3"></div>
+ </div>
+</div>
+<div id="mainView" class="hide">
+<nav class="navbar navbar-dark px-3 py-2"><div class="d-flex align-items-center gap-2"><div class="brand-mark">☪</div><div><div class="fw-bold text-white">এলএসডি পাড়া জামে মসজিদ</div><small class="text-white-50">Mosque Management ERP</small></div></div><div class="d-flex align-items-center gap-3 text-white"><small id="syncStatus"><span class="sync-dot"></span>সিঙ্ক চালু</small><span id="userLabel" class="small d-none d-md-inline"></span><button class="btn btn-sm btn-outline-light" onclick="logout()">লগআউট</button></div></nav>
+<div class="container-fluid shell"><div class="row">
+<aside class="col-md-3 col-lg-2 sidebar"><div class="nav flex-column" id="sideNav">
+<a class="nav-link active" href="#" data-page="dashboard">▦ ড্যাশবোর্ড</a>
+<a class="nav-link" href="#" data-page="Mosque_Profile">মসজিদ পরিচিতি</a>
+<a class="nav-link" href="#" data-page="Committee">মসজিদ কমিটি</a>
+<a class="nav-link" href="#" data-page="Employees">ইমাম ও কর্মচারী</a>
+<a class="nav-link" href="#" data-page="Salary_Records">বেতন ব্যবস্থাপনা</a>
+<a class="nav-link" href="#" data-page="Income">আয় ব্যবস্থাপনা</a>
+<a class="nav-link" href="#" data-page="Expenses">ব্যয় ব্যবস্থাপনা</a>
+<a class="nav-link" href="#" data-page="Monthly_Budgets">মাসিক বাজেট</a>
+<a class="nav-link" href="#" data-page="Worshippers">মুসল্লিদের তালিকা</a>
+<a class="nav-link" href="#" data-page="Donors">দাতা ব্যবস্থাপনা</a>
+<a class="nav-link" href="#" data-page="Accounts">ব্যাংক ও ক্যাশ</a>
+<a class="nav-link" href="#" data-page="Prayer_Times">নামাজের সময়সূচি</a>
+<a class="nav-link" href="#" data-page="Announcements">নোটিশ</a>
+<a class="nav-link" href="#" data-page="Events">অনুষ্ঠান ব্যবস্থাপনা</a>
+<a class="nav-link" href="#" data-page="Assets">সম্পদ ব্যবস্থাপনা</a>
+</div></aside>
+<main class="col-md-9 col-lg-10 content"><div id="pageContent"></div></main>
+</div></div></div>
+</div>
+<div class="modal fade" id="recordModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 id="modalTitle" class="modal-title">রেকর্ড</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="recordForm" class="row g-3"></form></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">বাতিল</button><button class="btn btn-green" onclick="saveCurrent()">সংরক্ষণ করুন</button></div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const CONFIG={pollMs:1000, pageSize:50, currency:'৳'};
+const LABELS={Mosque_Profile:'মসজিদ পরিচিতি',Committee:'মসজিদ কমিটি',Employees:'ইমাম ও কর্মচারী',Salary_Records:'বেতন ব্যবস্থাপনা',Income:'আয় ব্যবস্থাপনা',Expenses:'ব্যয় ব্যবস্থাপনা',Monthly_Budgets:'মাসিক বাজেট',Worshippers:'মুসল্লিদের তালিকা',Donors:'দাতা ব্যবস্থাপনা',Accounts:'ব্যাংক ও ক্যাশ',Prayer_Times:'নামাজের সময়সূচি',Announcements:'নোটিশ',Events:'অনুষ্ঠান ব্যবস্থাপনা',Assets:'সম্পদ ব্যবস্থাপনা'};
+const FIELDS={
+ Mosque_Profile:['nameBn','nameEn','establishedYear','address','village','union','upazila','district','postalCode','phone','email','mapsUrl','description','history','facilities','capacity','floors','worshipperCount'],
+ Committee:['fullName','designation','fatherName','mobile','address','joiningDate','termStart','termEnd','status','notes'],
+ Employees:['fullName','designation','mobile','address','joiningDate','status','basicSalary','paymentMethod','paymentInfo','notes'],
+ Salary_Records:['employeeId','period','basicSalary','bonus','allowances','deductions','paidAmount','paymentDate','paymentMethod','reference','notes'],
+ Income:['date','category','donorName','donorMobile','amount','paymentMethod','accountId','reference','purpose','description','receiptNo','fundType'],
+ Expenses:['date','category','title','amount','paymentMethod','accountId','recipientName','invoiceNo','description','approvedBy'],
+ Monthly_Budgets:['month','category','budgetAmount','notes'], Worshippers:['fullName','fatherName','mobile','address','village','profession','registrationDate','membershipStatus','notes'],
+ Donors:['name','mobile','address','anonymous','notes'],Accounts:['name','type','openingBalance','active','notes'],
+ Prayer_Times:['date','fajr','sunrise','dhuhr','asr','maghrib','isha','jumuah','fajrIqamah','dhuhrIqamah','asrIqamah','maghribIqamah','ishaIqamah','notes'],
+ Announcements:['title','description','publishDate','expiryDate','featured','visibility','status'],Events:['title','description','eventDate','startTime','endTime','location','budget','status','attendance'],
+ Assets:['name','category','purchaseDate','purchaseCost','quantity','condition','location','warranty','notes']
+};
+const BN={fullName:'পূর্ণ নাম',name:'নাম',nameBn:'মসজিদের নাম (বাংলা)',nameEn:'মসজিদের নাম (ইংরেজি)',designation:'পদবি',fatherName:'পিতার নাম',mobile:'মোবাইল',address:'ঠিকানা',joiningDate:'যোগদানের তারিখ',termStart:'মেয়াদ শুরুর তারিখ',termEnd:'মেয়াদ শেষের তারিখ',status:'অবস্থা',notes:'মন্তব্য',basicSalary:'মূল বেতন',paymentMethod:'পরিশোধের মাধ্যম',paymentInfo:'পেমেন্ট তথ্য (সীমিত)',employeeId:'কর্মচারী আইডি',period:'বেতন মাস (YYYY-MM)',bonus:'বোনাস',allowances:'ভাতা',deductions:'কর্তন',paidAmount:'পরিশোধিত অর্থ',paymentDate:'পরিশোধের তারিখ',reference:'রেফারেন্স',date:'তারিখ',category:'ক্যাটাগরি',donorName:'দাতার নাম',donorMobile:'দাতার মোবাইল',amount:'টাকার পরিমাণ',accountId:'অ্যাকাউন্ট',purpose:'উদ্দেশ্য',description:'বিবরণ',receiptNo:'রসিদ নম্বর',fundType:'তহবিলের ধরন',title:'শিরোনাম',recipientName:'প্রাপকের নাম',invoiceNo:'চালান নম্বর',approvedBy:'অনুমোদনকারী',month:'মাস (YYYY-MM)',budgetAmount:'বাজেট',profession:'পেশা',registrationDate:'নিবন্ধনের তারিখ',membershipStatus:'সদস্যপদ',anonymous:'নাম গোপন',type:'ধরন',openingBalance:'প্রারম্ভিক ব্যালেন্স',active:'সক্রিয়',fajr:'ফজর',sunrise:'সূর্যোদয়',dhuhr:'যোহর',asr:'আসর',maghrib:'মাগরিব',isha:'ইশা',jumuah:'জুমা',fajrIqamah:'ফজর ইকামত',dhuhrIqamah:'যোহর ইকামত',asrIqamah:'আসর ইকামত',maghribIqamah:'মাগরিব ইকামত',ishaIqamah:'ইশা ইকামত',publishDate:'প্রকাশের তারিখ',expiryDate:'মেয়াদ শেষ',featured:'বিশেষ নোটিশ',visibility:'দৃশ্যমানতা',eventDate:'অনুষ্ঠানের তারিখ',startTime:'শুরুর সময়',endTime:'শেষের সময়',location:'স্থান',budget:'বাজেট',attendance:'উপস্থিতি',purchaseDate:'ক্রয়ের তারিখ',purchaseCost:'ক্রয়মূল্য',quantity:'পরিমাণ',condition:'অবস্থা',warranty:'ওয়ারেন্টি',establishedYear:'প্রতিষ্ঠার বছর',village:'গ্রাম',union:'ইউনিয়ন',upazila:'উপজেলা',district:'জেলা',postalCode:'পোস্ট কোড',phone:'ফোন',email:'ইমেইল',mapsUrl:'Google Maps লিংক',history:'ইতিহাস',facilities:'সুবিধাসমূহ',capacity:'ধারণক্ষমতা',floors:'তলা সংখ্যা',worshipperCount:'মুসল্লি সংখ্যা'};
+let token='',currentUser=null,currentModule='',editing=null,revision=0,lastSync='',timer=null,chart=null,records=[];
+function call(action,extra={}){return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(r=>r&&r.success?resolve(r.data):reject(new Error(r?.message||'সার্ভার সমস্যা'))).withFailureHandler(e=>reject(e))[ 'api']({action,token,...extra}));}
+function msg(t,err=true){document.getElementById('loginMsg').textContent=t;document.getElementById('loginMsg').className=err?'small text-danger mt-3':'small text-success mt-3'}
+async function init(){try{const b=await call('bootstrap');document.getElementById(b.hasUsers?'loginFields':'setupFields').classList.remove('hide')}catch(e){msg(e.message)}}
+async function setup(){try{const d=await call('setup',{username:val('setupUser'),password:val('setupPass'),displayName:val('setupName'),spreadsheetId:val('setupSheet')});msg('সেটআপ সম্পন্ন। Spreadsheet: '+d.spreadsheetUrl,false);document.getElementById('setupFields').classList.add('hide');document.getElementById('loginFields').classList.remove('hide')}catch(e){msg(e.message)}}
+async function login(){try{const d=await call('login',{username:val('username'),password:val('password')});token=d.token;currentUser=d.user;localStorage.setItem('mosqueSession',JSON.stringify({token,user:currentUser,expires:d.expiresAt}));showApp();await loadDashboard();startSync()}catch(e){msg(e.message)}}
+function restore(){try{const s=JSON.parse(localStorage.getItem('mosqueSession')||'null');if(s&&new Date(s.expires)>new Date()){token=s.token;currentUser=s.user;showApp();loadDashboard();startSync();return true}}catch(e){}return false}
+async function logout(){try{await call('logout')}catch(e){}localStorage.removeItem('mosqueSession');token='';location.reload()}
+function showApp(){document.getElementById('loginView').classList.add('hide');document.getElementById('mainView').classList.remove('hide');document.getElementById('userLabel').textContent=currentUser.displayName+' · '+currentUser.role}
+function val(id){return document.getElementById(id).value}
+function money(n){return CONFIG.currency+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2})}
+async function loadDashboard(){document.getElementById('pageContent').innerHTML='<div class="text-center p-5">ড্যাশবোর্ড লোড হচ্ছে…</div>';try{const d=await call('dashboard');document.getElementById('pageContent').innerHTML=`<div class="d-flex justify-content-between align-items-center mb-4"><div><h3 class="section-title mb-1">ড্যাশবোর্ড</h3><div class="muted">মসজিদের আর্থিক ও প্রশাসনিক সারসংক্ষেপ</div></div><span class="badge badge-soft">লাইভ ডেটা</span></div><div class="row g-3 mb-4">${[['মোট আয়',d.totalIncome,'↗'],['মোট ব্যয়',d.totalExpense,'↘'],['বর্তমান নিট ব্যালেন্স',d.balance,'৳'],['এই মাসের আয়',d.monthlyIncome,'＋'],['এই মাসের ব্যয়',d.monthlyExpense,'－'],['মোট দাতা অনুদান',d.donations,'♡']].map(x=>`<div class="col-6 col-xl-4"><div class="card stat p-3"><div class="d-flex justify-content-between"><small>${x[0]}</small><span class="dot">${x[2]}</span></div><strong>${money(x[1])}</strong></div></div>`).join('')}</div><div class="row g-3"><div class="col-lg-8"><div class="card stat p-3"><h5 class="fw-bold">আয় ও ব্যয়ের সারাংশ</h5><canvas id="financeChart" height="120"></canvas></div></div><div class="col-lg-4"><div class="card stat p-3 h-100"><h5 class="fw-bold">প্রশাসনিক তথ্য</h5><div class="d-flex justify-content-between py-2 border-bottom">কমিটি সদস্য <b>${d.committee}</b></div><div class="d-flex justify-content-between py-2">কর্মচারী <b>${d.employees}</b></div><p class="muted small mt-3 mb-0">হিসাবগুলো সংরক্ষিত Google Sheets ডেটা থেকে গণনা করা হয়েছে।</p></div></div></div>`;if(chart)chart.destroy();chart=new Chart(document.getElementById('financeChart'),{type:'bar',data:{labels:['এই মাস','সর্বমোট'],datasets:[{label:'আয়',data:[d.monthlyIncome,d.totalIncome]},{label:'ব্যয়',data:[d.monthlyExpense,d.totalExpense]}]},options:{responsive:true,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true}}}})}catch(e){notify(e.message)}}
+function notify(t){alert(t)}
+document.getElementById('sideNav').addEventListener('click',e=>{const a=e.target.closest('[data-page]');if(!a)return;e.preventDefault();document.querySelectorAll('#sideNav .nav-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');const p=a.dataset.page;if(p==='dashboard')loadDashboard();else loadModule(p)});
+async function loadModule(module){currentModule=module;const label=LABELS[module]||module;document.getElementById('pageContent').innerHTML=`<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><div><h3 class="section-title mb-0">${label}</h3><small class="muted">রেকর্ড অনুসন্ধান, যোগ, সম্পাদনা ও ব্যবস্থাপনা</small></div><button class="btn btn-green" onclick="openForm()">＋ নতুন রেকর্ড</button></div><div class="card stat p-3"><div class="row g-2 mb-3"><div class="col-md-6"><input id="searchBox" class="form-control" placeholder="নাম, তারিখ বা তথ্য দিয়ে খুঁজুন…" oninput="debouncedSearch()"></div><div class="col-md-6 text-md-end"><button class="btn btn-outline-secondary btn-sm" onclick="loadModule(currentModule)">রিফ্রেশ</button></div></div><div id="tableWrap" class="table-responsive">লোড হচ্ছে…</div></div>`;await fetchRows()}
+let searchTimer;function debouncedSearch(){clearTimeout(searchTimer);searchTimer=setTimeout(fetchRows,350)}
+async function fetchRows(){try{const d=await call('list',{module:currentModule,search:document.getElementById('searchBox')?.value||'',limit:CONFIG.pageSize});records=d.items;const fields=FIELDS[currentModule]||[];document.getElementById('tableWrap').innerHTML=records.length?`<table class="table table-hover"><thead><tr>${fields.slice(0,6).map(f=>`<th>${BN[f]||f}</th>`).join('')}<th>অ্যাকশন</th></tr></thead><tbody>${records.map((r,i)=>`<tr>${fields.slice(0,6).map(f=>`<td>${escapeHtml(String(r[f]??''))}</td>`).join('')}<td class="text-nowrap"><button class="btn btn-sm btn-outline-success" onclick="editRow(${i})">সম্পাদনা</button> <button class="btn btn-sm btn-outline-danger" onclick="removeRow(${i})">মুছুন</button></td></tr>`).join('')}</tbody></table><small class="muted">মোট ${d.total}টি রেকর্ড · প্রথম ${records.length}টি দেখানো হচ্ছে</small>`:'<div class="text-center muted py-4">কোনো রেকর্ড পাওয়া যায়নি।</div>'}catch(e){notify(e.message)}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function editRow(i){openForm(records[i])}
+function openForm(row={}){editing=row.id?row:null;const fields=FIELDS[currentModule]||[];document.getElementById('modalTitle').textContent=(editing?'রেকর্ড সম্পাদনা':'নতুন রেকর্ড')+' · '+LABELS[currentModule];document.getElementById('recordForm').innerHTML=fields.map(f=>{let type=/date/i.test(f)?'date':(/amount|salary|budget|cost|quantity|capacity|floors|count|bonus|allowances|deductions|paid/i.test(f)?'number':(/description|notes|history|facilities|address/i.test(f)?'textarea':'text'));let val=row[f]??'';if(type==='textarea')return `<div class="col-12"><label class="form-label">${BN[f]||f}</label><textarea class="form-control" name="${f}" rows="2">${escapeHtml(String(val))}</textarea></div>`;return `<div class="col-md-6"><label class="form-label">${BN[f]||f}</label><input class="form-control" name="${f}" type="${type}" value="${escapeHtml(String(val))}" ${type==='number'?'min="0" step="0.01"':''}></div>`}).join('');bootstrap.Modal.getOrCreateInstance(document.getElementById('recordModal')).show()}
+async function saveCurrent(){const form=document.getElementById('recordForm'),record={};new FormData(form).forEach((v,k)=>record[k]=v);if(editing){record.id=editing.id;record.updatedAt=editing.updatedAt}try{await call('save',{module:currentModule,record,expectedUpdatedAt:editing?.updatedAt||''});bootstrap.Modal.getInstance(document.getElementById('recordModal')).hide();await fetchRows();notify('রেকর্ড সংরক্ষণ হয়েছে।')}catch(e){notify(e.message)}}
+async function removeRow(i){const r=records[i];if(!confirm('এই রেকর্ডটি বাতিল/নিষ্ক্রিয় করবেন?'))return;try{await call('delete',{module:currentModule,id:r.id});await fetchRows()}catch(e){notify(e.message)}}
+function startSync(){if(timer)clearInterval(timer);timer=setInterval(async()=>{try{const s=await call('sync',{revision,modules:['Income','Expenses','Salary_Records','Announcements','Prayer_Times']});revision=s.revision;document.getElementById('syncStatus').innerHTML='<span class="sync-dot"></span>সিঙ্ক হয়েছে';}catch(e){document.getElementById('syncStatus').innerHTML='<span class="sync-dot" style="background:#dc6b55"></span>সিঙ্ক সমস্যা'}},CONFIG.pollMs)}
+init().then(()=>{if(!restore()){}});
+</script>
+</body></html>
